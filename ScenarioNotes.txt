@@ -1,0 +1,112 @@
+Scenario:
+The code is a simulation of ground control at a small airport.
+- One runway
+- A number of gates.
+
+Flights/Aircraft come in two kinds:
+Arrivals: Airborne, waiting for permission to land; while they wait, they burn fuel.
+Departures: Serviced at a gate. Waiting for permission to take off.
+
+Both kinds require the runway; each flight is assigned to ONE specific gate.
+
+The Airport:
+The airport consists of one runway, and "NUM_GATES" amount of gates.
+Two queues: landing, and departure.
+Two types of worker: Arrival handler, departure handler.
+
+New Arrivals:
+The "arrival generator" produces inbound flights.
+They join the "landing queue."
+After "NUM_FLIGHTS" amount of flights, it stops.
+
+Waiting to land:
+Arrivals circle in a holding pattern and burn fuel.
+The flight with the least fuel lands first.
+At each "tick" (one simulated minute), every waiting arrival loses one minute of fuel.
+
+Landing:
+An arrival handler takes the most urgent flight.
+The flight lands on the runway.
+The runway can be used by one aircraft at a time.
+
+Docking:
+Each flight has its assigned gate.
+The aircraft keeps the runway until it has docked at its gate.
+
+Gate Busy?:
+The aircraft waits on the runway.
+This blocks the runway for everybody.
+
+Servicing:
+Unloading, cleaning, refuelling, boarding.
+The gate is used exclusively by that flight.
+The runway is free for somebody else.
+
+Ready to leave:
+The arrival handler places the flight in the departure queue.
+The earlier scheduled departure goes first.
+
+Push-back:
+A departure handler takes the first departure.
+The aircraft keeps its gate until it is cleared onto the runway.
+
+Runway busy?:
+Aircraft waits at the gate.
+This blocks the gate for everybody.
+
+Take-off:
+Cleared onto the runway, the flight takes off.
+Arrivals take precedence at the runway.
+But NO DEPARTURE may be postponed forever.
+
+All at the same time:
+Several arrival handlers and departure handlers.
+One runway, a few gates, two queues with limited capacity.
+WHO is waiting for WHAT?
+
+
+The Order of Service:
+Arrivals are ordered by FUEL REMAINING (measured in minutes of flight)
+- Flights with least fuel land first.
+- Ties are broken by the earlier scheduled arrival time.
+- Time passes: at each tick, the fuel of every waiting arrival decreases by one minute.
+
+Departures are ordered by scheduled departure time.
+- The earlier slot goes first.
+- Ties are broken by the flight with more passengers.
+
+
+The Ground Rules:
+An arriving aircraft cannot vacate the runway until it has docked at its gate.
+- If gate is busy, it waits on the runway, blocking it for EVERYONE!
+A departing aircraft cannot release its gate until it has been cleared onto the runway.
+- If runway is busy, it waits at the gate, blocking said gate for EVERYONE!
+Once docked, a flight is serviced at its gate, which it uses exclusively.
+Arrivals take priority over departures at the runway.
+However, this must NEVER cause a departure to be permanently postponed.
+
+
+The Simulation:
+Times, fuel, and passengers do not need to be realistic.
+- All activities are simulated by waiting for a short time.
+- Time is in simulated minutes, only TICK_LENGTH is in milliseconds.
+
+The program must be parametric!
+- NUM_GATES, NUM_FLIGHTS, NUM_ARRIVAL_HANDLERS, NUM_DEPARTURE_HANDLERS, MAX_LANDING_QUEUE, MAX_DEPARTURE_QUEUE, LEGACY_PERCENT, EMERGENCY_PERCENT, ...
+- An initial choice is in the class "SimulationParameters."
+
+The program must work for any meaningful choice of parameters.
+It will be run with values different from the ones given.
+
+The Flights:
+All flights implement interface "Flight."
+- Callsign, scheduled time, fuel remaining, number of passengers, assigned gate.
+Two implementations provided:
+- ArrivalFlight, DepartureFlight.
+A seperate package contains records of legacy systems of partner airports:
+- LegacyInboundRecord
+- Developed seperately; they do NOT FIT within the Flight hierarchy.
+- For instance, fuel is reported in kilograms, rather than minutes of flight.
+
+
+

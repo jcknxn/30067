@@ -110,3 +110,14 @@ A seperate package contains records of legacy systems of partner airports:
 
 
 
+TASK ONE NOTES.
+"LegacyFlight" must handle fuel in minutes, going down per tick (simulated minute)
+Constructor for LegacyFlight must take LegacyInboundRecord. These dont fit in current hierarchy, and measure fuel in KG; so need to convert from kg to minutes? Doesnt need to be realistic.. so maybe just 1-1 conversion rate.
+Need to view how LegacyInboundRecord currently works and evaluate what else does not fit the Flight hierarchy. -- so, if legacyinboundrecord is not deprecated and still used, but does not fit hierarchy; it must need an adapter pattern?
+
+"EmergencyFlight" needs to be created. fuel is reported 50% lower rounded down (integer division shold automatically round down), this means "emergencyflight"'s are therefore prioritised, as arrivals with least fuel, land first! wrapper needs to ONLY change  fuel value, not anything else. also, CANNOT be applied twice; so i need to probs add a check whether a flight is already "EmergencyFlight", and if so, do not change it.
+so essentially, i'm taking a regular flight, copying most of its data/values.. then halving one value (fuel.) SOUNDS like a decorator...
+
+TO DO TOMORROW:
+Review practicals on adapter patterns & decorators... and consider what other patterns could be suitable? 
+
